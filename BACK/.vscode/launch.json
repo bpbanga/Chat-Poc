@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-ChatpocApplication<chatpoc>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.yourcaryourway.chatpoc.ChatpocApplication",
+            "projectName": "chatpoc",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

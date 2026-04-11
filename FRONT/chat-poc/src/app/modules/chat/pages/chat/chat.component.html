@@ -1,0 +1,14 @@
+<div class="chat-wrapper">
+  <div class="chat-header">
+    💬 Chat POC - Support System
+  </div>
+  <div class="chat-body">
+    <div *ngFor="let msg of messages" class="message">
+        <b>{{ msg.sender }}</b> : {{ msg.content }}
+    </div>
+  </div>
+  <div class="chat-footer">
+    <input [(ngModel)]="newMessage" placeholder="Tape ton message..." />
+    <button (click)="sendMessage()">Envoyer</button>
+  </div>
+</div>

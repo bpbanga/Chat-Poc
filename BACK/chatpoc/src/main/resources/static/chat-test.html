@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat WebSocket Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        #status { margin-bottom: 10px; }
+        #messages { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: auto; background: #fafafa; }
+        #messages div { margin-bottom: 8px; }
+        #controls { margin-top: 10px; }
+        input, button { padding: 8px; font-size: 14px; }
+        button { margin-left: 8px; }
+    </style>
+</head>
+<body>
+<h1>WebSocket Chat Test</h1>
+<div id="status">Status: <span id="connectionStatus">DISCONNECTED</span></div>
+<div id="messages"></div>
+<div id="controls">
+    <input id="sender" type="text" placeholder="Sender" value="user1" />
+    <input id="content" type="text" placeholder="Message" style="width: 300px;" />
+    <button id="connectBtn">Connect</button>
+    <button id="disconnectBtn" disabled>Disconnect</button>
+    <button id="sendBtn" disabled>Send</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+<script>
+    const statusSpan = document.getElementById('connectionStatus');
+    const messagesDiv = document.getElementById('messages');
+    const connectBtn = document.getElementById('connectBtn');
+    const disconnectBtn = document.getElementById('disconnectBtn');
+    const sendBtn = document.getElementById('sendBtn');
+    const senderInput = document.getElementById('sender');
+    const contentInput = document.getElementById('content');
+
+    let stompClient = null;
+
+    function setStatus(text) {
+        statusSpan.textContent = text;
+    }
+
+    function addMessage(text) {
+        const messageElement = document.createElement('div');
+        messageElement.textContent = text;
+        messagesDiv.appendChild(messageElement);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function connect() {
+        const socket = new SockJS('/chat');
+        stompClient = Stomp.over(socket);
+        stompClient.debug = null;
+        stompClient.connect({}, function () {
+            setStatus('CONNECTED');
+            connectBtn.disabled = true;
+            disconnectBtn.disabled = false;
+            sendBtn.disabled = false;
+            addMessage('Connected to /chat');
+            stompClient.subscribe('/topic/messages', function (response) {
+                const message = JSON.parse(response.body);
+                addMessage(`[${message.timestamp}] ${message.sender}: ${message.content}`);
+            });
+        }, function (error) {
+            setStatus('ERROR');
+            addMessage('Connection failed: ' + error);
+        });
+    }
+
+    function disconnect() {
+        if (stompClient !== null) {
+            stompClient.disconnect(() => {
+                setStatus('DISCONNECTED');
+                addMessage('Disconnected');
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+                sendBtn.disabled = true;
+            });
+        }
+    }
+
+    function sendMessage() {
+        if (!stompClient || !stompClient.connected) {
+            addMessage('Not connected.');
+            return;
+        }
+        const message = {
+            sender: senderInput.value || 'anonymous',
+            content: contentInput.value || '',
+        };
+        stompClient.send('/app/sendMessage', {}, JSON.stringify(message));
+        contentInput.value = '';
+    }
+
+    connectBtn.addEventListener('click', connect);
+    disconnectBtn.addEventListener('click', disconnect);
+    sendBtn.addEventListener('click', sendMessage);
+    contentInput.addEventListener('keyup', function (event) {
+        if (event.key === 'Enter') sendMessage();
+    });
+</script>
+</body>
+</html>
