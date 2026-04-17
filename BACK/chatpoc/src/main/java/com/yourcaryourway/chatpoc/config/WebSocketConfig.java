@@ -10,13 +10,14 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
-        config.enableSimpleBroker("/topic"); 
-        config.setApplicationDestinationPrefixes("/app"); 
+        config.enableSimpleBroker("/topic"); // diffusion des messages aux abonnés
+        config.setApplicationDestinationPrefixes("/app"); // préfixe pour les messages entrants
     }
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/chat")
-                .setAllowedOriginPatterns("*");
+                .setAllowedOriginPatterns("*")
+                .withSockJS(); // fallback pour les navigateurs sans WebSocket natif
     }
 }

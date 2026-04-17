@@ -1,0 +1,18 @@
+
+---
+
+## 📄 3. `sample-data.json`
+
+```json
+[
+  {
+    "sender": "user1",
+    "content": "Bonjour comment allez-vous ?",
+    "timestamp": "2026-04-09T20:52:31.279Z"
+  },
+  {
+    "sender": "user2",
+    "content": "Bonjour je vais bien et vous ?",
+    "timestamp": "2026-04-09T20:53:55.518Z"
+  }
+]
